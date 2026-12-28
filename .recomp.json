@@ -1,0 +1,38 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Reading Blaster Ages 9–12",
+  "system": "PC (Windows)",
+  "type": "recomp",
+  "original": {
+    "revision": "English 1.0.2c (RB912 BIN)",
+    "size": 203323344
+  },
+  "project": "reading-blaster-9-12-recomp",
+  "status": "in-progress",
+  "targets": [
+    "Windows"
+  ],
+  "toolchain": "pcrecomp",
+  "approach": "PCRecomp translates nine Windows modules for an x86 player with a 640 × 480 game view.",
+  "maintainers": [
+    {
+      "name": "Andrei Kiralv",
+      "link": "https://github.com/CodaLilitari"
+    }
+  ],
+  "links": [
+    {
+      "label": "Build and controls",
+      "url": "https://github.com/CodaLilitari/reading-blaster-9-12-recomp/blob/main/README.md"
+    },
+    {
+      "label": "Supported disc and modules",
+      "url": "https://github.com/CodaLilitari/reading-blaster-9-12-recomp/blob/main/targets.json"
+    },
+    {
+      "label": "Player tests and limits",
+      "url": "https://github.com/CodaLilitari/reading-blaster-9-12-recomp/blob/main/docs/reading.md"
+    }
+  ],
+  "notes": "Use the raw 2,352-byte-sector BIN from your English RB912 disc. Tests cover saving and restoring a mystery, placing an invitation and opening a Parent Tips book. Full completion, printing and some activities remain unverified."
+}
