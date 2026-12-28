@@ -1,0 +1,29 @@
+Reading Blaster Ages 9–12  /  Disc Edition 0.1.0
+Windows 10 or 11 x64 with .NET Framework 4.8
+Independent preservation project. The original game and disc are not included.
+
+1. Extract the ZIP. Run ReadingBlaster912.exe from a local drive.
+2. Choose the original BIN or the single-track CUE next to that BIN.
+   RB912  /  English 1.0.2c  /  203,323,344 bytes
+   SHA-256 of the image
+   e321434cf4368adb802a0c090d3a089aed1695f014d95ef09b659d8318f6600d
+3. Click Set up and play. Leave 1 GiB free for the offline build.
+   Keep the launcher open. No admin rights, mounting or downloads required.
+4. Next time, open the same launcher and click Play.
+   Press Esc in the house and choose Yes to save. Pick the same name and Saved Mystery to resume.
+
+Original is the default. Enhanced selects the 2x Ctrl lens, shadow lift
+and Clear speech. You can also mix the options or use Night for quieter
+effects. Hold Ctrl over the game scene to see the reading lens.
+Backups are a separate option. Library lets you check files, restore
+saved progress and rebuild from your own image.
+
+The local copy, settings, setup.log and backups live under
+%LOCALAPPDATA%\CodaLilitari\ReadingBlaster912
+Keep that folder private. Keep your original image for future setup.
+
+Guide, known limits, building from source and third-party credits
+https://github.com/CodaLilitari/reading-blaster-9-12-recomp/blob/v0.1.0/docs/launcher.md
+
+This ZIP includes offline tools from PCRecomp, Python, Capstone, pefile
+and LLVM-MinGW. See Notices for the supplied third-party license texts.

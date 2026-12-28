@@ -1,12 +1,13 @@
 /* Only active in the private desktop tests. Do not touch the Windows mixer
    or the app's persistent session volume. Preserve real waveOut timing. */
 #include <mmsystem.h>
+#include "output_mix.h"
 static UINT sample_bits = 8;
 static unsigned wrote_audio;
 
 static MMRESULT WINAPI test_open(LPHWAVEOUT out, UINT device, LPCWAVEFORMATEX fmt,
                                  DWORD_PTR cb, DWORD_PTR user, DWORD flags) {
-    MMRESULT rc = waveOutOpen(out,device,fmt,cb,user,flags);
+    MMRESULT rc = mix_open(out,device,fmt,cb,user,flags);
     if (!rc && !(flags & WAVE_FORMAT_QUERY)) {
         sample_bits = fmt->wBitsPerSample;
         fprintf(stderr,"[pcm] %u channels %lu Hz %u bits\n",
@@ -16,6 +17,7 @@ static MMRESULT WINAPI test_open(LPHWAVEOUT out, UINT device, LPCWAVEFORMATEX fm
 }
 
 static MMRESULT WINAPI test_wave(HWAVEOUT dev, LPWAVEHDR h, UINT size) {
+    mix_block(dev, h, size);
     DWORD bytes = h->dwBufferLength;
     int varies = 0;
     if (!wrote_audio) {

@@ -1,0 +1,22 @@
+{
+  "title": "Reading Blaster",
+  "subtitle": "Ages 9–12",
+  "slug": "ReadingBlaster912",
+  "titleFull": "Reading Blaster Ages 9–12",
+  "version": "0.1.0",
+  "disc": "RB912",
+  "edition": "English 1.0.2c",
+  "game": "RaveReading.exe",
+  "icon": "RBM.ICO",
+  "kind": "BIN or CUE",
+  "scene": "DaSceneWindow",
+  "size": 203323344,
+  "accent": "#5C449A",
+  "pale": "#EBE6FA",
+  "baseColor": "#2B2358",
+  "summary": "Press Esc in the house and choose Yes to save. Pick the same name and Saved Mystery to resume.",
+  "key": "rb",
+  "project": "reading-blaster-9-12-recomp",
+  "pin": "a21419f672449b719a658c2edcc6c2bac198eaab",
+  "sha256": "e321434cf4368adb802a0c090d3a089aed1695f014d95ef09b659d8318f6600d"
+}

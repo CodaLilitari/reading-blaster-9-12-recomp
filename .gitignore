@@ -29,3 +29,23 @@
 /patches/*
 !/patches/*.patch
 !/patches/LICENSE.pcrecomp
+
+# Ship source only. Preview images are selected individually for the guide.
+!/launcher/
+/launcher/*
+!/launcher/*.cs
+!/launcher/*.json
+!/launcher/*.manifest
+!/launcher/*.py
+!/launcher/*.txt
+!/launcher/*.xaml
+!/tests/LauncherChecks.cs
+!/tests/picture.c
+!/tests/sound.c
+!/tests/test_launcher.py
+!/docs/screenshots/
+/docs/screenshots/*
+!/docs/screenshots/setup.png
+!/docs/screenshots/ready.png
+!/docs/screenshots/game.png
+!/docs/screenshots/activity.png

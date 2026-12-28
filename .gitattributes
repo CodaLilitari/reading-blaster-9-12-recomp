@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.ps1 text eol=crlf
 *.patch text eol=lf whitespace=-blank-at-eol
+*.png binary
+/launcher/llvm-mingw-wrapper-LICENSE.txt text eol=crlf

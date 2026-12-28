@@ -12,6 +12,7 @@
 #include "heap.h"
 #include "display.h"
 #include "diagnostics.h"
+#include "school_picture.h"
 #include "audio.h"
 
 #define COUNT(x) ((int)(sizeof(x) / sizeof(*(x))))
@@ -96,10 +97,14 @@ static DWORD WINAPI run_game(void *unused) {
     (void)unused;
     SetUnhandledExceptionFilter(failed);
     native32_init();
+    school_picture_init();
     audio_init();
     if (testing) {
         native32_redirect("waveOutOpen",test_open);
         native32_redirect("waveOutWrite",test_wave);
+    } else if (school_mode()) {
+        native32_redirect("waveOutOpen", mix_open);
+        native32_redirect("waveOutWrite", mix_write);
     }
     display_init();
     if (!native32_modules_map("mapped", game_dir, modules, COUNT(modules))) return 2;

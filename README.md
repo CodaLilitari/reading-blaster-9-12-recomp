@@ -1,11 +1,41 @@
 # Reading Blaster Ages 9–12
 
-A Windows x86 recompilation of the **RB912 English 1.0.2c** disc. The player
-runs on modern Windows with a 640 × 480 game scene. It also launches the
-original Parent Tips bookshelf. Bring your own disc image to build it.
+Follow Rave through the mansion, find clues and solve the reading puzzles. This launcher builds **Reading Blaster Ages 9–12** and its separate **Parent Tips** bookshelf from your CD image.
+
+**[Download the Windows x64 launcher](https://github.com/CodaLilitari/reading-blaster-9-12-recomp/releases/download/v0.1.0/ReadingBlaster912-Windows-x64.zip)** · [Release notes](https://github.com/CodaLilitari/reading-blaster-9-12-recomp/releases/tag/v0.1.0) · [SHA-256](https://github.com/CodaLilitari/reading-blaster-9-12-recomp/releases/download/v0.1.0/SHA256SUMS.txt) · [Setup and saves](docs/launcher.md)
+
+## Play from your own disc
+
+You need the **RB912 English 1.0.2c** BIN or its original single-track CUE. The ZIP includes the offline build tools. The game comes from your disc.
+
+1. Extract the ZIP on **Windows 10 or 11 x64** with .NET Framework 4.8. Leave **1 GiB free** for setup.
+2. Open **ReadingBlaster912.exe**. Browse to your image or drop it on the window. Choose **Set up and play**.
+3. Next time, open the same launcher and click **Play**. You can put the image away.
+
+| One-time setup | Next launch with optional enhancements |
+| --- | --- |
+| ![The Reading Blaster Ages 9–12 launcher waiting for your disc](docs/screenshots/setup.png) | ![Installed game with the reading lens, brighter shadows and Clear speech selected](docs/screenshots/ready.png) |
+
+**Original** starts with the original palette and sound. **Enhanced** adds brighter shadows, a 2× reading lens while you hold **Ctrl**, and Clear speech. Choose 3× or Night separately. Save backups have their own switch. Use **Library** to check files, back up or restore progress, or open Parent Tips.
+
+If your disc says **RBVOCAB**, use the [Reading Blaster Vocabulary](https://github.com/CodaLilitari/reading-blaster-vocabulary-recomp#play-from-your-own-disc) launcher.
+
+## In the game
+
+Click the gate, pick **New Player** and choose **New Mystery**. Press Space to skip the introduction. Try the candles in the dining room. Press **Esc** in the house and choose **Yes** to save. Later pick the same name and **Saved Mystery**. For the companion bookshelf choose **Library → Parent Tips**.
+
+| Inside the mansion | The invitation puzzle |
+| --- | --- |
+| ![Rave in the foyer between the moving portraits and the staircase](docs/screenshots/game.png) | ![The dining-room activity with four invitations and numbered envelopes](docs/screenshots/activity.png) |
+
+The launcher previews come from the packaged UI. The game screenshots come from a running recompilation with a disposable student. [Disc checks and recipes](docs/launcher.md) · [Playtest details](docs/reading.md)
+
+## Building from source
+
+The steps below are for developers. The Windows ZIP already includes everything needed to build locally from your disc.
 
 The project uses [sp00nznet/pcrecomp](https://github.com/sp00nznet/pcrecomp).
-The source tree contains the build tools, Windows host, tests, metadata and
+The source tree contains the launcher, Windows host, tests, metadata and
 two small translator patches. It contains no retail media, extracted programs,
 generated game code, binaries or saves.
 
@@ -73,7 +103,7 @@ unchanged, and opens and closes a Parent Tips book. The test also compares
 regions of the rendered frames with original background pixels. See
 [the implementation and test notes](docs/reading.md) for evidence and limits.
 
-Run the source tests without a game image or compiler.
+Run the source tests without a game image. The Windows launcher tests use the .NET Framework compiler.
 
 ```powershell
 & $python -B -m unittest discover -s .\tests

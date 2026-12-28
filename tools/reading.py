@@ -178,9 +178,10 @@ def write_dispatch(gen, entries):
         f"const uint32_t recomp_dispatch_count = {len(entries)};\n", encoding="ascii")
 
 
-def translate(kit, work):
+def translate(kit, work, *, prepared=False):
+    """Packaged setups use a pinned export patched and tested at packaging time."""
     import pefile
-    tree = translator(kit, work)
+    tree = kit if prepared else translator(kit, work)
     for part in ("pe", "disasm", "lift"):
         sys.path.insert(0, str(tree / "tools" / part))
     import drive32
