@@ -1,0 +1,87 @@
+# Reading Blaster Ages 9–12
+
+A Windows x86 recompilation of the **RB912 English 1.0.2c** disc. The player
+runs on modern Windows with a 640 × 480 game scene. It also launches the
+original Parent Tips bookshelf. Bring your own disc image to build it.
+
+The project uses [sp00nznet/pcrecomp](https://github.com/sp00nznet/pcrecomp).
+The source tree contains the build tools, Windows host, tests, metadata and
+two small translator patches. It contains no retail media, extracted programs,
+generated game code, binaries or saves.
+
+### Build on Windows
+
+Use Python 3.11 or newer, Git and Visual Studio with the Desktop
+development with C++ workload, x86 MSVC tools and Windows SDK. Run from this
+repository in a fresh PowerShell. The build script selects the x86 toolchain.
+Keep the compiler tools, Python environment, game and build outputs on a
+local disk outside this repository. The tested setup used Python 3.13,
+MSVC 19.51 and Windows SDK 10.0.26100.
+
+Use a clean copy of [the pinned toolkit](https://github.com/sp00nznet/pcrecomp/commit/a21419f672449b719a658c2edcc6c2bac198eaab).
+Skip the clone steps if you already have that revision.
+
+```powershell
+$root = Join-Path $env:LOCALAPPDATA 'RB912'
+$kit = Join-Path $root 'pcrecomp'
+$python = Join-Path $root 'venv\Scripts\python.exe'
+New-Item -ItemType Directory -Force -Path $root | Out-Null
+git clone --filter=blob:none --sparse https://github.com/sp00nznet/pcrecomp.git $kit
+git -C $kit sparse-checkout set tools runtime/native32 runtime/recomp32 runtime/cdda
+git -C $kit checkout --detach a21419f672449b719a658c2edcc6c2bac198eaab
+py -3 -m venv (Join-Path $root 'venv')
+& $python -m pip install -r .\requirements.txt
+
+$image = 'C:\Discs\Reading Blaster Ages 9-12 (English) Version 1.0.2c.BIN'
+.\build-reading.ps1 -Image $image -PCRecomp $kit -Python $python -OutputRoot (Join-Path $root 'builds') -SmokeTest
+```
+
+Replace `$image` with the path to your raw BIN. The file name is immaterial.
+This profile expects 2,352-byte sectors and SHA-256
+`e321434cf4368adb802a0c090d3a089aed1695f014d95ef09b659d8318f6600d`.
+The BIN supplies all required files. Keep the CUE with your archival copy.
+Other editions and converted ISOs need their own profiles.
+
+Each build uses a fresh directory. The patches apply to a disposable copy
+of the Python tools there. The toolkit checkout stays clean. Omit `-SmokeTest`
+to skip the private-desktop playthrough. The smaller
+[translation baseline](docs/baseline.md) is available separately.
+
+### Play
+
+Open `play\RaveReading.exe`. Keep the whole `play` folder together in a
+writable location. For the guide, run `.\RaveReading.exe --parents` from
+that folder. A new build starts with a new player list. To move progress,
+close the game and back up the entire `RBMPlays` directory, including
+`RBMPlays.rmy` and the individual `.mys` files.
+
+- Click the gate, choose **New Player**, type a name, then choose **OK**.
+- Pick **New Mystery** or click the **Explore Mode** heading before choosing
+  a level. Press **Space** during the new mystery introduction to skip it.
+- After the porch door opens, click through it. The PDA at bottom left
+  provides a map. In the dining room, click the candles to start a puzzle.
+- Press **Esc** in the house and choose **Yes** to save. On the next
+  launch select the same player and **Saved Mystery**.
+
+### Validation and scope
+
+The linked build checks 14,198 dispatch entries across nine modules and
+3,297 distinct constant call or jump targets. The automated playthrough
+creates a disposable player, saves and restores a mystery, visits the dining
+room, places an invitation, checks that declining a save leaves progress
+unchanged, and opens and closes a Parent Tips book. The test also compares
+regions of the rendered frames with original background pixels. See
+[the implementation and test notes](docs/reading.md) for evidence and limits.
+
+Run the source tests without a game image or compiler.
+
+```powershell
+& $python -B -m unittest discover -s .\tests
+```
+
+This is a playable development build. Full game completion, printing,
+all activities and every audio device remain unverified. The legacy Windows
+Help viewer and external programs are disabled. See `MANUAL.PDF` on the
+disc for the original instructions. The two toolkit patches are local
+changes against the pinned revision. Their upstream license is included
+in [patches/LICENSE.pcrecomp](patches/LICENSE.pcrecomp).

@@ -1,0 +1,86 @@
+{
+  "index_sha256": "811de8e2f31ddf374083e10325fe045311db262e48d643c9d22daa690b2f2195",
+  "modules": {
+    "RBM.EXE": {
+      "base": "0x28500000",
+      "seeds": 1292,
+      "count": 2194,
+      "lifted": 2194,
+      "files": 18,
+      "sha256": "61545634b407b2f35226ea6174f415910ff2a6b8299aa1beb4a82f44bcb26e2f",
+      "source_sha256": "4ed6ce0627ca1d214ffaabe16c4f3304237b0143383364a1629112fecb1f61d4"
+    },
+    "RBM.DLL": {
+      "base": "0x10000000",
+      "seeds": 7494,
+      "count": 8213,
+      "lifted": 8210,
+      "files": 66,
+      "sha256": "26b776e325e15c8cc562c91c34631a776aaf4b1d3dc67fa5c82d1d42d7339de9",
+      "source_sha256": "0f7273767037a1f96731e0e728052ecfbcc00881464195b7872624f1acf322d0"
+    },
+    "ATMSG32.DLL": {
+      "base": "0x10100000",
+      "seeds": 54,
+      "count": 227,
+      "lifted": 227,
+      "files": 2,
+      "sha256": "2365cac7abff1e0f8f6b4146a2ecb1381b6ee58b02d270da86d90b9c837db23f",
+      "source_sha256": "3d490750b4819d0221f38720009a74a2b581bc86253b51ff3beff20e286b6f6c"
+    },
+    "ATMSS32.DLL": {
+      "base": "0x10200000",
+      "seeds": 442,
+      "count": 693,
+      "lifted": 677,
+      "files": 6,
+      "sha256": "ff20fb1a62c2c7c62f31f6b8dd5ad908a67cc22b2fd483d5075009805a896020",
+      "source_sha256": "836bb25e5f4a9b170b929d155da77db31dbdbb9ca4ab9bc7574e397b2ec89567"
+    },
+    "ATDB32.DLL": {
+      "base": "0x10300000",
+      "seeds": 375,
+      "count": 499,
+      "lifted": 499,
+      "files": 4,
+      "sha256": "d9c673a2a7b2a4e36e9a7852115ecd1430a04c2b19b629da2cca70767be914d3",
+      "source_sha256": "e471af570d44cd123ea5f13f928bb40d30a42c41fcb19408a9da942fc419c7a8"
+    },
+    "ATRES32.DLL": {
+      "base": "0x10400000",
+      "seeds": 2,
+      "count": 39,
+      "lifted": 39,
+      "files": 1,
+      "sha256": "396cecc3731e3ed01e02ec4ec1ec0dc011d6669e4e99cf33b7c03936f43a9656",
+      "source_sha256": "353cf211957783c978423108a8fee3be1f3d61312cf6c680447c40269a15d13b"
+    },
+    "ATFIO32.DLL": {
+      "base": "0x10500000",
+      "seeds": 387,
+      "count": 672,
+      "lifted": 672,
+      "files": 6,
+      "sha256": "a27d2c7590ea7ddcad05205aeb2ec4f768c283e3770954ca781cf43d5e5d4089",
+      "source_sha256": "f12371b66d5df932f69d77c306bb92a877f92e64c018f2600553ea2ae17580ae"
+    },
+    "PTIPS32.DLL": {
+      "base": "0x10600000",
+      "seeds": 587,
+      "count": 964,
+      "lifted": 964,
+      "files": 8,
+      "sha256": "1247658cb1aeab7ce7ead8f8e6287c1a8af0521eb70f441134872e3b50173e17",
+      "source_sha256": "6c8f5042d80975b2355795c39e759a644071196c300a2ec02a6d5cd7e65f838f"
+    },
+    "MSS32.DLL": {
+      "base": "0x20000000",
+      "seeds": 285,
+      "count": 697,
+      "lifted": 697,
+      "files": 6,
+      "sha256": "fe46a580452a42796461cf98a66f79c65ef8494e0977d4665ac7a81305ee9644",
+      "source_sha256": "d58891973c65af534b95851a5947b5dad3b8e0109a5175a756b0104bf2e57e9a"
+    }
+  }
+}

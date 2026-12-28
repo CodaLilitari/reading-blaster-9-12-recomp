@@ -1,0 +1,21 @@
+{
+  "reading": {
+    "volume": "RB912",
+    "image_sha256": "e321434cf4368adb802a0c090d3a089aed1695f014d95ef09b659d8318f6600d",
+    "sector_bytes": 2352,
+    "modules": [
+      {
+        "path": "WIN95/RBM.EXE",
+        "lba": 84195,
+        "size": 664576,
+        "sha256": "3cf4017ebc2c1f2aa7cb34f0738ac88f0a893c4cee070bf2339c3cbb733256c4"
+      },
+      {
+        "path": "WIN95/RBM.DLL",
+        "lba": 85231,
+        "size": 722944,
+        "sha256": "26b776e325e15c8cc562c91c34631a776aaf4b1d3dc67fa5c82d1d42d7339de9"
+      }
+    ]
+  }
+}

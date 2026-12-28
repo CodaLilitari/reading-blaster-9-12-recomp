@@ -1,0 +1,20 @@
+{
+  "reading": {
+    "RBM.EXE": {
+      "entry": "0x00462240",
+      "exports": 1,
+      "functions": 31,
+      "direct_targets_outside_catalog": 9,
+      "objects": 2,
+      "generated_sha256": "3b3bee1f1535c4610c130e27add21e8053b5b4cf429ec8b1234e456fd4504992"
+    },
+    "RBM.DLL": {
+      "entry": "0x100753d0",
+      "exports": 2,
+      "functions": 36,
+      "direct_targets_outside_catalog": 20,
+      "objects": 2,
+      "generated_sha256": "a97cc03ebe703b3ea85c573b90669a4950be45009ab9f96973c7833036e70c6d"
+    }
+  }
+}

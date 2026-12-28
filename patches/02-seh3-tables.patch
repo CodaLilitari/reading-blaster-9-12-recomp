@@ -1,0 +1,240 @@
+diff --git a/tools/disasm/disasm32.py b/tools/disasm/disasm32.py
+index ed96e6c..11b87de 100644
+--- a/tools/disasm/disasm32.py
++++ b/tools/disasm/disasm32.py
+@@ -1443,6 +1443,33 @@ def eh_entries(read, code_start, code_end):
+     return out
+ 
+ 
++def seh_tables(text, code_start, early_frames=None):
++    """Table starts named by SEH3 prologues. Tables can be adjacent."""
++    tables = {int.from_bytes(m.group(1), "little")
++              for m in re.finditer(rb"\x6A\xFF\x68(.{4})\x68(.{4})\x64\xA1\x00\x00\x00\x00", text, re.S)}
++    # Some CRTs load the old head before saving ebp and may schedule
++    # a mov reg,[ebp+arg] between push eax and mov fs:[0],esp.
++    early = (rb"\x64\xA1\0\0\0\0\x55\x8B\xEC\x6A\xFF\x68(.{4})\x68.{4}\x50"
++             rb"(?:\x8B[\x45\x4D\x55\x5D\x75\x7D][\x08-\x7F])?\x64\x89\x25\0\0\0\0")
++    for m in re.finditer(early, text, re.S):
++        tables.add(int.from_bytes(m.group(1), "little"))
++        if early_frames is not None:
++            early_frames.add(code_start + m.start())
++    # XP's ntdll and kernel32 build the same frame in a shared __SEH_prolog
++    # (`push handler; mov eax, fs:[0]; push eax; mov eax, [esp+10h];
++    # mov [esp+10h], ebp; lea ebp, [esp+10h]`), called as `push locals;
++    # push scopetable; call __SEH_prolog`. LdrpGetProcedureAddress's
++    # __finally is named only there; unseeded, GetProcAddress on a DLL
++    # not yet initialised (comctl32 6.0 from user32) never returned.
++    prologs = {code_start + m.start() for m in re.finditer(
++        rb"\x68.{4}\x64\xA1\x00\x00\x00\x00\x50\x8B\x44\x24\x10\x89\x6C\x24\x10\x8D\x6C\x24\x10", text, re.S)}
++    if prologs:
++        for m in re.finditer(rb"(?:\x6A.|\x68.{4})\x68(.{4})\xE8(.{4})", text, re.S):
++            if (code_start + m.end() + int.from_bytes(m.group(2), "little", signed=True)) & 0xFFFFFFFF in prologs:
++                tables.add(int.from_bytes(m.group(1), "little"))
++    return tables
++
++
+ def seh_entries(read, code_start, code_end, resume=None):
+     """__try/__except/__finally code (_except_handler3) that only a scope
+     table names: entries to seed.
+@@ -1456,27 +1483,15 @@ def seh_entries(read, code_start, code_end, resume=None):
+     nothing else names; unseeded, `cd` in cmd.exe failed with an unresolved
+     indirect call.
+     """
+-    text = read(code_start, code_end - code_start) or b""
+     def dword(va):
+         raw = read(va, 4)
+         return int.from_bytes(raw, "little") if raw and len(raw) == 4 else 0
+     out = set()
+-    tables = [int.from_bytes(m.group(1), "little")
+-              for m in re.finditer(rb"\x6A\xFF\x68(.{4})\x68(.{4})\x64\xA1\x00\x00\x00\x00", text, re.S)]
+-    # XP's ntdll and kernel32 build the same frame in a shared __SEH_prolog
+-    # (`push handler; mov eax, fs:[0]; push eax; mov eax, [esp+10h];
+-    # mov [esp+10h], ebp; lea ebp, [esp+10h]`), called as `push locals;
+-    # push scopetable; call __SEH_prolog`. LdrpGetProcedureAddress's
+-    # __finally is named only there; unseeded, GetProcAddress on a DLL
+-    # not yet initialised (comctl32 6.0 from user32) never returned.
+-    prologs = {code_start + m.start() for m in re.finditer(
+-        rb"\x68.{4}\x64\xA1\x00\x00\x00\x00\x50\x8B\x44\x24\x10\x89\x6C\x24\x10\x8D\x6C\x24\x10", text, re.S)}
+-    if prologs:
+-        for m in re.finditer(rb"(?:\x6A.|\x68.{4})\x68(.{4})\xE8(.{4})", text, re.S):
+-            if (code_start + m.end() + int.from_bytes(m.group(2), "little", signed=True)) & 0xFFFFFFFF in prologs:
+-                tables.append(int.from_bytes(m.group(1), "little"))
++    tables = seh_tables(read(code_start, code_end - code_start) or b"", code_start)
+     for table in tables:
+         for k in range(64):
++            if k and table + 12 * k in tables:
++                break
+             enclosing, flt, handler = dword(table + 12 * k), dword(table + 12 * k + 4), dword(table + 12 * k + 8)
+             if not (enclosing == 0xFFFFFFFF or enclosing < k) or not code_start <= handler < code_end:
+                 break
+diff --git a/tools/lift/drive32.py b/tools/lift/drive32.py
+index 929513b..757d216 100644
+--- a/tools/lift/drive32.py
++++ b/tools/lift/drive32.py
+@@ -53,7 +53,7 @@ from eh32 import FRAME_WINDOW, frame as eh_frame
+ from pe_analyze import analyze_pe, build_iat_map
+ 
+ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'disasm'))
+-from disasm32 import _TABLE_JMP, table_entries, table_limit, table_va   # noqa: E402  the arms recursive descent follows
++from disasm32 import _TABLE_JMP, seh_tables, table_entries, table_limit, table_va   # noqa: E402  the arms recursive descent follows
+ 
+ 
+ def write_part_table(out, entries):
+@@ -120,15 +120,19 @@ def lift_image(img, catalog, out, seeds=(), split=400, log=print, precise_carry=
+     os.makedirs(out)
+     starts = {a for a in byaddr if byaddr[a].get('entry_kind') != 'alias'}
+     starts -= find_splits(md, code, cs, ce, starts)
++    # A frame that opens with a load from fs:[0] before push ebp may
++    # first be reached in the later rounds, outside the catalog. Record
++    # its landing pads here without making dead code a new root.
++    early_frames = set()
++    tables = seh_tables(code, cs, early_frames)
+     eh_at, eh_off, inner = {}, {}, {}
+-    for a in byaddr:
++    for a in [*byaddr, *sorted(early_frames - byaddr.keys())]:
+         # (resume points, frame offset): the offset makes it RECOMP_EH_FRAME,
+         # which a guest handler's jump into an __except block can find
+-        r = eh_frame(md, read, list(md.disasm(read(a, 5 * FRAME_WINDOW) or b'', a))[:FRAME_WINDOW], inner)
++        prologue = list(md.disasm(read(a, 5 * FRAME_WINDOW) or b'', a))[:FRAME_WINDOW]
++        r = eh_frame(md, read, prologue, inner, tables)
+         if r and r[0]:
+-            eh_at[a] = r
+-            eh_off[a] = r[1]
+-            eh_at[a] = r[0]
++            eh_at[a], eh_off[a] = r
+     for f, points in inner.items():     # catch blocks with a `try` of their own
+         eh_at[f], eh_off[f] = points, 'funclet'
+     starts -= set().union(*eh_at.values()) if eh_at else set()
+diff --git a/tools/lift/eh32.py b/tools/lift/eh32.py
+index 475003d..11783f6 100644
+--- a/tools/lift/eh32.py
++++ b/tools/lift/eh32.py
+@@ -137,10 +137,14 @@ def _int(text):
+         return None
+ 
+ 
+-def scope_table(read, table, levels):
++def scope_table(read, table, levels, tables=()):
+     """(filter, handler) for each of a scope table's first `levels` entries."""
+     out = []
+     for k in range(min(levels, 256)):
++        # An independent reference marks the next table. Another -1
++        # alone can also start a sibling top-level block in this one.
++        if k and table + 12 * k in tables:
++            break
+         raw = read(table + 12 * k, 12)
+         if not raw or len(raw) < 12:
+             break
+@@ -150,6 +154,9 @@ def scope_table(read, table, levels):
+         # this function's __except block.
+         if not (enclosing == 0xFFFFFFFF or enclosing < k) or not handler or flt == 0xFFFFFFFF:
+             break
++        # A table may end directly against unrelated constants.
++        if k and (not read(handler, 1) or (flt and not read(flt, 1))):
++            break
+         out.append((flt, handler))
+     return out
+ 
+@@ -165,7 +172,7 @@ def try_levels(insns):
+     return top + 1
+ 
+ 
+-def frame(md, read, insns, inner=None):
++def frame(md, read, insns, inner=None, tables=()):
+     """None if the function installs no MSVC EH frame in its prologue; else
+     (resume points, off): the addresses inside it that a handler continues
+     at, and entry esp minus the ebp its handlers use (RECOMP_EH_FRAME), as a
+@@ -181,7 +188,7 @@ def frame(md, read, insns, inner=None):
+     if len(insns) >= 3 and [i.mnemonic for i in insns[:3]] == ['push', 'push', 'call']:
+         table, tgt = _int(insns[1].op_str), _int(insns[2].op_str)
+         if table is not None and tgt is not None and (read(tgt, len(SEH_PROLOG)) or b'')[5:] == SEH_PROLOG[5:]:
+-            out = {h for flt, h in scope_table(read, table, max(try_levels(insns), 64)) if flt}
++            out = {h for flt, h in scope_table(read, table, max(try_levels(insns), 64), tables) if flt}
+             return (out, 4) if out else None
+     # VC8 and later: `push ebp; mov ebp, esp; push -1; push handler; mov eax,
+     # fs:[0]; push eax`, then the locals, the /GS cookie and the saved
+@@ -247,7 +254,7 @@ def frame(md, read, insns, inner=None):
+             if fi is not None:
+                 return continuations(md, read, fi, inner), 4
+     depth, imms = 0, []      # bytes pushed since entry; immediates pushed
+-    for ins in insns[:PROLOGUE_WINDOW]:
++    for j, ins in enumerate(insns[:PROLOGUE_WINDOW]):
+         m, op = ins.mnemonic, ins.op_str
+         if m == 'push':
+             depth += 4
+@@ -264,9 +271,14 @@ def frame(md, read, insns, inner=None):
+                 # Every level the table holds: the prologue alone sets none
+                 # (`mov [ebp-4], N` comes later), so counting them there found
+                 # no __except block in Windows 2000's rpcrt4.
+-                out = {h for flt, h in scope_table(read, imms[-2], max(try_levels(insns), 64)) if flt}
++                out = {h for flt, h in scope_table(read, imms[-2], max(try_levels(insns), 64), tables) if flt}
+                 return (out, depth - 16) if out else None
+             return None
++        elif (m == 'mov' and len(imms) >= 2 and j and ops[j - 1] == ('push', 'eax')
++              and ops[j + 1:j + 2] == [('mov', 'dword ptr fs:[0], esp')]
++              and op[:3] in ('eax', 'ecx', 'edx', 'ebx', 'esi', 'edi')
++              and op[3:].startswith(', dword ptr [ebp + ')):
++            continue        # scheduled argument load, no change to esp or ebp
+         elif not (m == 'mov' and (op == 'ebp, esp' or op.endswith('dword ptr fs:[0]'))):
+             return None
+     return None
+diff --git a/tools/lift/test_seh3_tables.py b/tools/lift/test_seh3_tables.py
+new file mode 100644
+index 0000000..e18646b
+--- /dev/null
++++ b/tools/lift/test_seh3_tables.py
+@@ -0,0 +1,54 @@
++"""SEH3 tables can touch, and the compiler can schedule a load before linking FS.
++
++Run with python tools/lift/test_seh3_tables.py. No PE image needed.
++"""
++import struct
++import sys
++from pathlib import Path
++
++from capstone import Cs, CS_ARCH_X86, CS_MODE_32
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'disasm'))
++import disasm32  # noqa: E402
++from eh32 import frame  # noqa: E402
++
++md = Cs(CS_ARCH_X86, CS_MODE_32)
++mem = bytearray(0x4000)
++
++
++def read(va, size):
++    return bytes(mem[va:va + size])
++
++
++def install(va, table, load):
++    # mov eax,fs:[0]; push ebp; mov ebp,esp; push -1; push table;
++    # push handler; push eax; [load an argument]; mov fs:[0],esp
++    code = (bytes.fromhex('64a100000000558bec6aff68') + struct.pack('<I', table)
++            + bytes.fromhex('680018000050' + load + '64892500000000'))
++    mem[va:va + len(code)] = code
++    return list(md.disasm(code, va))
++
++
++first = install(0x1000, 0x3000, '8b5518')   # mov edx,[ebp+0x18]
++second = install(0x1100, 0x3024, '')
++# Two top-level blocks in one table are legal. Only a separate table
++# reference distinguishes the last, adjacent top-level block.
++for i, (outer, flt, handler) in enumerate([(-1, 0, 0x1400), (0, 0x1410, 0x1420),
++                                          (-1, 0x1430, 0x1440), (-1, 0x1510, 0x1520)]):
++    struct.pack_into('<iII', mem, 0x3000 + i * 12, outer, flt, handler)
++
++# Trailing data shaped like another level, but outside the image.
++struct.pack_into('<iII', mem, 0x3030, 0, 0x80000000, 0x4147ffff)
++resume = set()
++entries = disasm32.seh_entries(read, 0x1000, 0x2000, resume)
++assert entries == {0x1400, 0x1410, 0x1430, 0x1510}, entries
++assert resume == {0x1420, 0x1440, 0x1520}, resume
++early = set()
++tables = disasm32.seh_tables(read(0x1000, 0x1000), 0x1000, early)
++assert early == {0x1000, 0x1100}, early
++assert tables == {0x3000, 0x3024}, tables
++assert frame(md, read, first, tables=tables) == ({0x1420, 0x1440}, 4)
++assert frame(md, read, second, tables=tables) == ({0x1520}, 4)
++for load in ('8b6518', '8b6d18', '83ec08'):  # clobber esp, ebp or allocate stack
++    assert frame(md, read, install(0x1200, 0x3000, load), tables=tables) is None
++print('ok')

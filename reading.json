@@ -1,0 +1,100 @@
+[
+  {
+    "path": "RBM.ICO",
+    "name": "RBM.ICO",
+    "lba": 70,
+    "size": 766,
+    "sha256": "df7eb1e5378d219455c58bd340331fb86fb0e3e718b0a36d36616abe860da067"
+  },
+  {
+    "path": "RESOURCE/PARENT.BAP",
+    "name": "PARENT.BAP",
+    "lba": 97,
+    "size": 21704,
+    "sha256": "6043535525cea2b3f121ee07d387bf9476672137a135e00bdc69f7f3f33184f6"
+  },
+  {
+    "path": "RESOURCE/PARENT.RES",
+    "name": "PARENT.RES",
+    "lba": 85584,
+    "size": 1455931,
+    "sha256": "541ce7cbb5e4c824772b16ec5b6699dcdb71a1086de18228a2edff3e3576194e"
+  },
+  {
+    "path": "RESOURCE/RBM.BAP",
+    "name": "RBM.BAP",
+    "lba": 83882,
+    "size": 640045,
+    "sha256": "eefebec2d1216b0270b8d4d94b24003529fc7c496d7686558c2be8c9a4bfb3dc"
+  },
+  {
+    "path": "RESOURCE/RBM.RES",
+    "name": "RBM.RES",
+    "lba": 1063,
+    "size": 157754674,
+    "sha256": "1f8ec0a160b5143ab4845c825556fc8bd25582faa8000efe1877aa1fbae15dd6"
+  },
+  {
+    "path": "WIN95/ATDB32.DLL",
+    "name": "ATDB32.DLL",
+    "lba": 261,
+    "size": 55296,
+    "sha256": "b6e8f5fdf333abc5cc75bf22fe6a6e2a242d413cffecaa50280807038fcaee74"
+  },
+  {
+    "path": "WIN95/ATFIO32.DLL",
+    "name": "ATFIO32.DLL",
+    "lba": 451,
+    "size": 100352,
+    "sha256": "ebe4ee35b538ebf9a87f4506f4e88c496d167fcfdde0632ff9c61d3894530806"
+  },
+  {
+    "path": "WIN95/ATMSG32.DLL",
+    "name": "ATMSG32.DLL",
+    "lba": 234,
+    "size": 54784,
+    "sha256": "33ace561356c675883cb330130bfc1428761367d6bb9eed2f5e6f894ed72fb73"
+  },
+  {
+    "path": "WIN95/ATMSS32.DLL",
+    "name": "ATMSS32.DLL",
+    "lba": 404,
+    "size": 95744,
+    "sha256": "d0329a8f727e27c53532088525526cbbbb3844c6594a86d6811fb55a1574ff1f"
+  },
+  {
+    "path": "WIN95/ATRES32.DLL",
+    "name": "ATRES32.DLL",
+    "lba": 83344,
+    "size": 511488,
+    "sha256": "364b9e6e2ce33e41980b8d064a590930bc376db5ad475d1d91dd0b797c081728"
+  },
+  {
+    "path": "WIN95/MSS32.DLL",
+    "name": "MSS32.DLL",
+    "lba": 683,
+    "size": 159744,
+    "sha256": "fe46a580452a42796461cf98a66f79c65ef8494e0977d4665ac7a81305ee9644"
+  },
+  {
+    "path": "WIN95/PTIPS32.DLL",
+    "name": "PTIPS32.DLL",
+    "lba": 761,
+    "size": 171008,
+    "sha256": "3c17fc050a9aba5ff6ab3562c964d72b698363a99bc662cd36a38ad2d358ca24"
+  },
+  {
+    "path": "WIN95/RBM.DLL",
+    "name": "RBM.DLL",
+    "lba": 85231,
+    "size": 722944,
+    "sha256": "26b776e325e15c8cc562c91c34631a776aaf4b1d3dc67fa5c82d1d42d7339de9"
+  },
+  {
+    "path": "WIN95/RBM.EXE",
+    "name": "RBM.EXE",
+    "lba": 84195,
+    "size": 664576,
+    "sha256": "3cf4017ebc2c1f2aa7cb34f0738ac88f0a893c4cee070bf2339c3cbb733256c4"
+  }
+]
