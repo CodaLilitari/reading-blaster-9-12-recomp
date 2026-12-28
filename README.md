@@ -82,6 +82,18 @@ Run the source tests without a game image or compiler.
 This is a playable development build. Full game completion, printing,
 all activities and every audio device remain unverified. The legacy Windows
 Help viewer and external programs are disabled. See `MANUAL.PDF` on the
-disc for the original instructions. The two toolkit patches are local
-changes against the pinned revision. Their upstream license is included
-in [patches/LICENSE.pcrecomp](patches/LICENSE.pcrecomp).
+disc for the original instructions.
+
+### PCRecomp patches
+
+The build applies both fixes to a temporary copy of the pinned toolkit.
+You can build directly from this repository without checking out either PR.
+
+- [PCRecomp #423](https://github.com/sp00nznet/pcrecomp/pull/423) adds the
+  forward jumps and fallthroughs that the translator missed at its scan limit.
+- [PCRecomp #424](https://github.com/sp00nznet/pcrecomp/pull/424) recognizes
+  the exception frames used by Atlas and Parent Tips and keeps adjacent
+  scope tables separate.
+
+See the [test results](docs/reading.md#two-fixes-against-pcrecomp) and
+the [upstream license](patches/LICENSE.pcrecomp).
