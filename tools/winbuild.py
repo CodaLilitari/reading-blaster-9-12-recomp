@@ -59,7 +59,13 @@ def check_translation(work, report):
 
 def verify_binary(exe):
     import pefile
-    with pefile.PE(str(exe)) as pe:
+    # The generated executable has a large relocation directory. Inspect
+    # only the two directories used by this check, including in smoke tests.
+    with pefile.PE(str(exe), fast_load=True) as pe:
+        pe.parse_data_directories(directories=[
+            pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"],
+            pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_RESOURCE"],
+        ])
         if (pe.FILE_HEADER.Machine != 0x14c or pe.OPTIONAL_HEADER.Magic != 0x10b
                 or pe.OPTIONAL_HEADER.Subsystem != 2):
             raise ValueError("Expected an x86 Windows GUI program")
